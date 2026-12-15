@@ -19,6 +19,19 @@
     p { margin: 0 0 .3rem; }
     h2, h3 { break-after: avoid; }
     li, p { break-inside: avoid; }
+    /* Web addresses: blue and underlined so they read as links, and clickable in the PDF */
+    .proj-meta { font-weight: 400; font-size: 0.9em; color: #444; margin-left: .35rem; }
+    .proj-meta::before { content: "| "; color: #999; }
+    a.url { color: #1a5fb4; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+    @media print {
+      @page { margin: 0.4in 0.5in; }
+      body { font-size: 10pt; line-height: 1.28; }
+      .page { padding: 0; max-width: none; }
+      h1 { font-size: 22pt; }
+      h2 { margin: .75rem 0 .35rem; }
+      h3 { margin-top: .45rem; }
+      li { margin-bottom: .05rem; }
+    }
   </style>
 </head>
 <body>
@@ -49,21 +62,33 @@
     </ul>
 
     <h2>AI Projects</h2>
-    <h3>Teams Triage Bot</h3>
-    <p class="meta">Status: Designed</p>
+    <h3>Resume Website · <a class="url" href="https://s-miller27.github.io/">s-miller27.github.io</a> <span class="proj-meta">Live · Claude, HTML, CSS, JavaScript, GitHub Pages</span></h3>
     <ul>
-      <li>Designed a bot that reads a question posted in a Microsoft Teams support channel, searches past resolved threads for matching solutions, and returns the top options with links before a senior agent needs to step in.</li>
-      <li>Goal: Resolve repeatable issues faster and reduce interruptions for senior staff.</li>
+      <li>Built my resume site with Claude: scroll animations, collapsible project cards and a playable demo of the Aggro Meter mod.</li>
+      <li>Turned the process into a fill-in-the-blank prompt so anyone can build their own resume site with Claude, no coding needed.</li>
+    </ul>
+
+    <h3>Teams Triage Bot <span class="proj-meta">Designed · Microsoft Teams, similarity search</span></h3>
+    <ul>
+      <li>Designed a Teams bot that answers support questions with fixes from past resolved threads, before a senior agent has to step in.</li>
+      <li>Matches on meaning, not exact words, and replies with the top three past fixes. Goal: fewer interruptions for senior staff.</li>
+    </ul>
+
+    <h3>Offline Aggro Meter <span class="proj-meta">Built · Claude, Lua, Custom Shaders Patch API, ImGui</span></h3>
+    <ul>
+      <li>Built with Claude: an Assetto Corsa racing mod that scores players for driving fast and close through highway traffic.</li>
+      <li>About 700 lines of Lua across seven files; reads live game physics data every frame, with adjustable settings and saved top scores.</li>
+    </ul>
+
+    <h3>The Millers Market · <a class="url" href="https://s-miller27.github.io/Millers-Market/">s-miller27.github.io/Millers-Market</a> <span class="proj-meta">Live · Claude, HTML, CSS, JavaScript, GitHub Pages</span></h3>
+    <ul>
+      <li>Built my family's vintage shop website with Claude as a coding partner; I set the direction and reviewed every change.</li>
+      <li>Previews items coming to the shop's eBay store, with a category-filtered gallery; hosted for free with no build step.</li>
     </ul>
 
     <h2>Courses and certifications</h2>
-    <ul>
-      <li>Leadership for Non-managers</li>
-      <li>Leadership: Getting Started</li>
-      <li>Managing IT: Communication</li>
-      <li>HTML, CSS, and JavaScript: The Big Picture</li>
-      <li>Certificate: Google AI</li>
-    </ul>
+    <p><strong>Courses:</strong> Leadership for Non-managers; Leadership: Getting Started; Managing IT: Communication; HTML, CSS, and JavaScript: The Big Picture</p>
+    <p><strong>Certificate:</strong> Google AI</p>
 
     <h2>Skills</h2>
     <p><strong>Tools:</strong> Word, Excel, Outlook, PowerPoint, Service Now, Claude, Gemini</p>
