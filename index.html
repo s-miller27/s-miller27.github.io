@@ -9,11 +9,12 @@
   <meta name="description" content="Stephen Miller, Tech Support Agent. Remote IT support resume: experience, projects, courses, skills, and contact.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232a2b2e'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='system-ui,Segoe UI,Arial,sans-serif' font-size='28' font-weight='700' fill='%239cc3e6'%3ESM%3C/text%3E%3C/svg%3E">
   <!-- Bump the ?v= number whenever a CSS or JS file changes, so browsers fetch the new copy -->
-  <link rel="stylesheet" href="css/styles.css?v=9">
-  <script src="js/menu.js?v=9" defer></script>
-  <script src="js/scroll.js?v=9" defer></script>
-  <script src="js/particles.js?v=9" defer></script>
-  <script src="js/aggro-demo.js?v=9" defer></script>
+  <link rel="stylesheet" href="css/styles.css?v=12">
+  <script src="js/menu.js?v=12" defer></script>
+  <script src="js/scroll.js?v=12" defer></script>
+  <script src="js/particles.js?v=12" defer></script>
+  <script src="js/aggro-demo.js?v=12" defer></script>
+  <script src="js/projects.js?v=12" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -26,7 +27,7 @@
         <ul id="nav-list" class="nav-list">
           <li><a href="#about">About</a></li>
           <li><a href="#experience">Experience</a></li>
-          <li><a href="#projects">Projects</a></li>
+          <li><a href="#projects">AI Projects</a></li>
           <li><a href="#courses">Courses</a></li>
           <li><a href="#skills">Skills</a></li>
           <li><a href="#education">Education</a></li>
@@ -124,22 +125,62 @@
     </section>
 
     <section class="wrap rail" id="projects" aria-labelledby="projects-h">
-      <h2 id="projects-h">Projects</h2>
-      <article class="card">
+      <h2 id="projects-h">AI Projects</h2>
+      <p class="section-intro">Each project starts with a short summary. Select <strong>Read more</strong> to see how it works.</p>
+
+      <article class="card project" id="triage" aria-labelledby="triage-h">
         <div class="card-head">
-          <h3>Teams Triage Bot</h3>
+          <h3 id="triage-h">Teams Triage Bot</h3>
           <p class="status">Status: Designed</p>
         </div>
-        <p>I designed a bot that reads a question posted in a Microsoft Teams support channel, searches past resolved threads for matching solutions, and returns the top options with links before a senior agent needs to step in.</p>
-        <p class="goal"><strong>Goal:</strong> Resolve repeatable issues faster and reduce interruptions for senior staff.</p>
+        <div class="project-top">
+          <div class="project-intro">
+            <p class="project-summary">A Microsoft Teams bot that answers support questions with fixes from past resolved threads, before a senior agent has to step in.</p>
+            <ul class="tags" aria-label="Topics">
+              <li>Microsoft Teams</li><li>Similarity search</li><li>Support workflow</li>
+            </ul>
+            <button class="button button-secondary project-toggle" type="button" aria-expanded="false" aria-controls="triage-more">Read more<span class="visually-hidden"> about Teams Triage Bot</span></button>
+          </div>
+          <figure class="project-thumb">
+            <a href="teams-triage-example/teams-triage-example.png" data-lightbox aria-label="View the Teams Triage Bot mockup full size">
+              <img src="teams-triage-example/teams-triage-example.png" alt="Senior Assist Bot reply in Teams: three similar past resolutions for a VPN problem, scored 95%, 78% and 62% match, each with a date, subject and the fix that worked" width="525" height="635" loading="lazy">
+            </a>
+            <figcaption>Design mockup</figcaption>
+          </figure>
+        </div>
+        <div class="project-more" id="triage-more">
+          <div class="project-more-inner">
+            <div class="project-body">
+              <div>
+                <h4>How it works</h4>
+                <ol>
+                  <li>An agent posts a question in the Teams support channel.</li>
+                  <li>The bot searches past resolved threads for similar issues, matching on meaning rather than exact words, so a "VPN timeout" also finds a "network timeout".</li>
+                  <li>It replies with the top three matches. Each shows a match score, the date, the subject and the fix that worked. A green, yellow or orange dot shows how confident the match is.</li>                </ol>
+                <p class="goal"><strong>Goal:</strong> Resolve repeat issues faster and cut down interruptions for senior staff.</p>
+              </div>
+            </div>
+          </div>
+        </div>
       </article>
 
-      <article class="card demo-card" id="aggro" aria-labelledby="aggro-h">
+      <article class="card project demo-card" id="aggro" aria-labelledby="aggro-h">
         <div class="card-head">
-          <h3 id="aggro-h">Aggro Meter Offline</h3>
+          <h3 id="aggro-h">Offline Aggro Meter</h3>
           <p class="status">Status: Built</p>
         </div>
-        <p>A mod for the racing simulator Assetto Corsa, written in Lua, that scores you for driving fast and close through highway traffic. Try it below: this is the mod's on-screen display running in the browser, driven by the same scoring rules as the mod.</p>
+        <div class="project-top">
+          <div class="project-intro">
+            <p class="project-summary">A mod for the racing simulator Assetto Corsa, written in Lua, that scores you for driving fast and close through highway traffic. Open it to play a live demo.</p>
+            <ul class="tags" aria-label="Topics">
+              <li>Lua</li><li>Custom Shaders Patch API</li><li>ImGui</li><li>Game physics data</li>
+            </ul>
+            <button class="button button-secondary project-toggle" type="button" aria-expanded="false" aria-controls="aggro-more">Read more<span class="visually-hidden"> about Offline Aggro Meter</span></button>
+          </div>
+        </div>
+        <div class="project-more" id="aggro-more">
+          <div class="project-more-inner">
+        <p>Try it below: this is the mod's on-screen display running in the browser, driven by the same scoring rules as the mod.</p>
 
         <div class="demo-stage">
           <div class="demo-view">
@@ -203,37 +244,53 @@
 
         <h4>Under the hood</h4>
         <p>About 700 lines of Lua across seven files, built on Custom Shaders Patch's scripting API. Every frame the mod reads where the traffic cars are and measures the distance to each one. It also sorts collisions into minor scrapes and major crashes using collision depth, impact speed and sudden drops in speed. The on-screen windows are drawn with ImGui. They switch between a two-column and a stacked layout as they are resized, and can use a custom font. The settings window has sliders for every threshold, and top scores are saved between sessions.</p>
-        <ul class="tile-list">
-          <li>Lua</li><li>Custom Shaders Patch API</li><li>ImGui</li><li>Game physics data</li>
-        </ul>
+          </div>
+        </div>
       </article>
 
-      <article class="card site-card" aria-labelledby="millers-h">
+      <article class="card project site-card" id="millers" aria-labelledby="millers-h">
         <div class="card-head">
           <h3 id="millers-h">The Millers Market</h3>
           <p class="status">Status: Live</p>
         </div>
-        <div class="site-grid">
-          <a class="site-shot" href="https://s-miller27.github.io/Millers-Market/" target="_blank" rel="noopener noreferrer" aria-label="The Millers Market website (opens in a new tab)">
-            <img src="assets/millers-market.jpg" alt="The Millers Market home page: logo badge, the headline Every Piece Has a Past, a collage of amber glass, a brass clock and a glass carafe, and four category cards" width="800" height="909" loading="lazy">
-          </a>
-          <div>
-            <p>A website for my family's vintage shop, which sells through eBay. It introduces the shop, previews pieces that are about to be listed, and sends buyers to the eBay store.</p>
-            <h4>What I built</h4>
-            <ul>
-              <li>Four pages (Home, Shop, About and Contact) in one HTML file. A small script switches between them using the address bar, so there's no build step and the site is hosted for free on GitHub Pages.</li>
-              <li>A "Coming Soon to eBay" gallery of 10 photographed items, with buttons that filter by category.</li>
-              <li>Branding matched to the shop's logo: its green and orange, a photo-collage hero, a mosaic background, and a logo preview when the link is shared.</li>
-              <li>Accessibility basics: a skip link, labelled navigation, filter buttons that announce their state, and alt text on every photo.</li>
+        <div class="project-top">
+          <div class="project-intro">
+            <p class="project-summary">A website for my family's vintage shop, built by working with Claude as a coding partner. I set the direction and reviewed every change; Claude helped write the code.</p>
+            <ul class="tags" aria-label="Topics">
+              <li>Claude</li><li>HTML, CSS, JavaScript</li><li>GitHub Pages</li>
             </ul>
-            <ul class="tile-list">
-              <li>HTML</li><li>CSS</li><li>JavaScript</li><li>GitHub Pages</li>
-            </ul>
+            <button class="button button-secondary project-toggle" type="button" aria-expanded="false" aria-controls="millers-more">Read more<span class="visually-hidden"> about The Millers Market</span></button>
           </div>
+          <figure class="project-thumb project-logo">
+            <a href="https://s-miller27.github.io/Millers-Market/" target="_blank" rel="noopener noreferrer" aria-label="The Millers Market website (opens in a new tab)">
+              <img src="assets/millers-market-logo.png" alt="Millers Market logo" width="360" height="360" loading="lazy">
+            </a>
+          </figure>
         </div>
-        <div class="button-row">
-          <a class="button button-primary" href="https://s-miller27.github.io/Millers-Market/" target="_blank" rel="noopener noreferrer">Visit the site<span class="visually-hidden"> (opens in a new tab)</span></a>
-          <a class="button button-secondary" href="https://github.com/s-miller27/Millers-Market" target="_blank" rel="noopener noreferrer">View the code<span class="visually-hidden"> (opens in a new tab)</span></a>
+        <div class="project-more" id="millers-more">
+          <div class="project-more-inner">
+            <div class="project-body">
+              <div>
+                <p>The shop sells through eBay. The site introduces the family, previews pieces that are about to be listed, and sends buyers to the eBay store.</p>
+                <h4>How I used AI</h4>
+                <ul>
+                  <li>I described the shop, its customers and its logo, then built the site in small steps with Claude, checking each change in the browser before keeping it.</li>
+                  <li>Most of the work was giving clear feedback: matching the colours to the logo, fixing text that was hard to read over the background, and swapping a plain banner for a photo collage.</li>
+                  <li>I kept it simple on purpose: plain HTML, CSS and JavaScript with no build step, hosted for free on GitHub Pages.</li>
+                </ul>
+                <h4>What it does</h4>
+                <ul>
+                  <li>Home, Shop, About and Contact pages in a single file.</li>
+                  <li>A "Coming Soon to eBay" gallery of photographed items that can be filtered by category.</li>
+                  <li>Accessibility basics: a skip link, labelled navigation and alt text on every photo.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="button-row">
+              <a class="button button-primary" href="https://s-miller27.github.io/Millers-Market/" target="_blank" rel="noopener noreferrer">Visit the site<span class="visually-hidden"> (opens in a new tab)</span></a>
+              <a class="button button-secondary" href="https://github.com/s-miller27/Millers-Market" target="_blank" rel="noopener noreferrer">View the code<span class="visually-hidden"> (opens in a new tab)</span></a>
+            </div>
+          </div>
         </div>
       </article>
     </section>

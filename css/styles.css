@@ -527,9 +527,82 @@ p.status { margin: 0; }
 .site-shot img { display: block; width: 100%; height: auto; }
 @media (max-width: 767px) { .site-shot { max-height: 24rem; } }
 .site-shot:hover { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(156, 195, 230, 0.18), 0 6px 18px rgba(0, 0, 0, 0.3); }
-.site-card .tile-list { margin-top: 1rem !important; }
 .site-card .button-row { margin-top: 1.5rem; }
 .visually-hidden {
   position: absolute !important; width: 1px; height: 1px; overflow: hidden;
   clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
 }
+
+/* ===== AI Projects: summary and example first, details behind "Read more" =====
+   projects.js adds .projects-ready to <html>. Until it runs (or if it can't),
+   every project stays fully open and the buttons are hidden. */
+.section-intro { color: var(--muted); margin-top: -0.5rem; }
+.project-top { display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 640px) { .project-top:has(.project-thumb) { grid-template-columns: minmax(0, 1fr) 10rem; } }
+.project-summary { margin: 0 0 0.85rem; }
+
+/* Topic tags: small pills */
+.tags { list-style: none; margin: 0 !important; padding: 0 !important; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.tags li {
+  margin: 0 !important; padding: 0.1rem 0.65rem; border-radius: 999px; font-size: 0.8125rem; line-height: 1.6;
+  color: var(--muted); background: rgba(255, 255, 255, 0.05); border: 1px solid var(--glass-border);
+}
+
+/* Example image beside the summary */
+.project-thumb { margin: 0; max-width: 12rem; }
+.project-thumb a {
+  display: block; line-height: 0; border-radius: 10px; overflow: hidden;
+  border: 1px solid var(--glass-border); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+  transition: border-color 0.12s ease-out, box-shadow 0.12s ease-out;
+}
+.project-thumb a:hover { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(156, 195, 230, 0.18), 0 6px 18px rgba(0, 0, 0, 0.3); }
+.project-thumb img { display: block; width: 100%; height: auto; }
+.project-thumb figcaption { color: var(--muted); font-size: 0.8125rem; margin-top: 0.4rem; text-align: center; }
+.project-logo { max-width: 8.5rem; justify-self: center; }
+.project-logo a { border-radius: 50%; border: 0; }
+@media (max-width: 639px) { .project-thumb { max-width: 10rem; } .project-logo { max-width: 7rem; justify-self: start; } }
+
+.project-toggle { margin-top: 1.1rem; font: inherit; font-weight: 600; cursor: pointer; gap: 0.5rem; }
+.project-toggle::after {
+  content: ""; width: 0.5em; height: 0.5em; margin-left: 0.15rem;
+  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+  transform: translateY(-25%) rotate(45deg); transition: transform 0.2s ease-out;
+}
+.project-toggle[aria-expanded="true"]::after { transform: translateY(15%) rotate(-135deg); }
+html:not(.projects-ready) .project-toggle { display: none; }
+
+.project-more { display: grid; grid-template-rows: 1fr; }
+.project-more-inner { min-height: 0; overflow: hidden; }
+.projects-ready .project-more {
+  grid-template-rows: 0fr; visibility: hidden;
+  transition: grid-template-rows 0.3s ease-out, visibility 0s linear 0.3s;
+}
+.projects-ready .project-more.open { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 0.3s ease-out; }
+.project-more-inner > :first-child { margin-top: 1.5rem; }
+.project-body { max-width: 46rem; }
+.project-body h4:first-child { margin-top: 0; }
+.project-more ol { margin: 0 0 1rem; padding-left: 1.25rem; }
+.project-more code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.875em;
+  background: rgba(255, 255, 255, 0.07); border-radius: 6px; padding: 0.1rem 0.35rem; overflow-wrap: anywhere;
+}
+
+/* Aggro "How it works" tiles: compact */
+.demo-rules { gap: 0.6rem; }
+.demo-rules .metric { padding: 0.6rem 0.85rem; font-size: 0.875rem; line-height: 1.5; }
+.demo-rules .metric dt { font-size: 0.8125rem; }
+.demo-rules .big { font-size: 1.15rem; margin-bottom: 0.1rem; }
+.demo-tiers { height: 1.4rem; font-size: 0.75rem; }
+
+/* Image viewer opened from a project picture (projects.js) */
+.lightbox {
+  border: 0; padding: 0; background: transparent; max-width: min(92vw, 40rem); max-height: 92vh;
+  overflow: visible; display: none; flex-direction: column; align-items: flex-end; gap: 0.75rem;
+}
+.lightbox[open] { display: flex; }
+.lightbox::backdrop { background: rgba(10, 10, 14, 0.82); }
+.lightbox img {
+  display: block; max-width: 100%; max-height: calc(92vh - 4rem); width: auto; height: auto;
+  border-radius: 12px; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+}
+.lightbox-close { gap: 0.4rem; font: inherit; font-weight: 600; cursor: pointer; background: var(--surface); }

@@ -153,9 +153,15 @@
     var max = Math.max(document.documentElement.scrollHeight - vh, 1);
     bar.style.transform = 'scaleX(' + Math.min(y / max, 1).toFixed(4) + ')';
 
+    /* The fill follows a line 65% down the screen. Over the last screen of
+       scrolling that line slides to the bottom edge, so the final section
+       (which can never reach 65%) is completely filled at the end. */
+    var nearEnd = Math.max(0, Math.min(1, (y - (max - vh)) / vh));
+    var line = vh * (0.65 + 0.35 * nearEnd);
+
     rails.forEach(function (rail) {
       var r = rail.section.getBoundingClientRect();
-      var p = Math.max(0, Math.min(1, (vh * 0.65 - r.top) / r.height));
+      var p = Math.max(0, Math.min(1, (line - r.top) / r.height));
       p = Math.round(p * 1000) / 1000;
       if (p !== rail.last) {
         rail.last = p;
@@ -163,7 +169,7 @@
       }
       /* Fill the heading's bubble once the line has reached it */
       if (rail.heading) {
-        var reached = rail.heading.getBoundingClientRect().top + 16 <= vh * 0.65;
+        var reached = rail.heading.getBoundingClientRect().top + 16 <= line;
         if (reached !== rail.reached) {
           rail.reached = reached;
           rail.heading.classList.toggle('reached', reached);
