@@ -467,3 +467,69 @@ p.status { margin: 0; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ===== Aggro Meter demo (Projects) =====
+   The in-game windows keep the mod's own look; the frame, buttons and text
+   around them use the site's styles. */
+.demo-card:hover { transform: none; }
+.demo-stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin: 1.25rem 0 0; }
+@media (min-width: 900px) { .demo-stage { grid-template-columns: minmax(0, 1fr) 13.5rem; align-items: start; } }
+.demo-view {
+  position: relative; overflow: hidden; border-radius: 12px; background: #07080b;
+  border: 1px solid var(--glass-border); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+}
+#ag-cv { display: block; width: 100%; aspect-ratio: 16 / 9; touch-action: none; }
+@media (max-width: 599px) { #ag-cv { aspect-ratio: 3 / 4; max-height: 70vh; } }
+
+.ag-win {
+  background: rgba(10, 10, 10, 0.94); border: 1px solid #3a3a3a; border-radius: 4px; color: #fff;
+  font-variant-numeric: tabular-nums; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+.ag-tb { background: #1f2430; color: #d8dbe2; font-size: 0.8125rem; font-weight: 600; padding: 2px 8px; border-radius: 3px 3px 0 0; }
+.ag-in { padding: 6px 8px 8px; }
+.ag-hud { position: absolute; top: 8px; left: 8px; width: clamp(180px, 34%, 240px); line-height: 1.2; }
+.ag-cols { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8px; }
+.ag-val { font-size: 1.25rem; font-weight: 800; }
+.ag-lab { font-size: 0.875rem; color: #bfbfbf; margin-bottom: 6px; }
+.ag-bar { position: relative; height: 28px; background: #383838; overflow: hidden; }
+.ag-bar i { position: absolute; top: 0; bottom: 0; left: 0; width: 0; background: #fff; }
+.ag-bar b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 1rem; font-weight: 800; }
+.ag-strk { color: #ffa600; font-size: 0.875rem; font-weight: 700; margin-top: 4px; min-height: 1.2em; }
+.ag-side .ag-in { font-size: 0.875rem; line-height: 1.5; padding: 8px 10px 10px; }
+.ag-side hr { border: 0; border-top: 1px solid #3a3a3a; margin: 6px 0; }
+.ag-side ol { list-style: none; margin: 0; padding: 0; }
+.ag-side li { margin: 0; max-width: none; }
+.ag-nm { color: #ffa600; min-height: 1.5em; }
+.ag-muted { color: #bfbfbf; }
+
+.demo-controls { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1rem; align-items: center; }
+.demo-controls .button { font: inherit; font-weight: 600; cursor: pointer; }
+.demo-steer { display: none; gap: 0.75rem; }
+.demo-card.manual .demo-steer { display: flex; }
+.demo-steer .button { min-width: 64px; -webkit-user-select: none; user-select: none; touch-action: none; }
+.demo-card .note { margin-top: 0.75rem; }
+
+.demo-rules .big { font-size: 1.5rem; margin-bottom: 0.25rem; color: var(--accent); }
+.demo-tiers {
+  display: flex; height: 1.75rem; border-radius: 8px; overflow: hidden; margin: 0.25rem 0 0.5rem;
+  font-weight: 700; font-size: 0.8125rem; color: #1a0a12;
+}
+.demo-tiers span { display: grid; place-items: center; }
+
+/* ===== Website project card (The Millers Market) ===== */
+.site-grid { display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 768px) { .site-grid { grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); gap: 1.5rem; } }
+.site-shot {
+  display: block; border-radius: 12px; overflow: hidden; line-height: 0;
+  border: 1px solid var(--glass-border); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+  transition: border-color 0.12s ease-out, box-shadow 0.12s ease-out;
+}
+.site-shot img { display: block; width: 100%; height: auto; }
+@media (max-width: 767px) { .site-shot { max-height: 24rem; } }
+.site-shot:hover { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(156, 195, 230, 0.18), 0 6px 18px rgba(0, 0, 0, 0.3); }
+.site-card .tile-list { margin-top: 1rem !important; }
+.site-card .button-row { margin-top: 1.5rem; }
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}

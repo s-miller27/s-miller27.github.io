@@ -9,10 +9,11 @@
   <meta name="description" content="Stephen Miller, Tech Support Agent. Remote IT support resume: experience, projects, courses, skills, and contact.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232a2b2e'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='system-ui,Segoe UI,Arial,sans-serif' font-size='28' font-weight='700' fill='%239cc3e6'%3ESM%3C/text%3E%3C/svg%3E">
   <!-- Bump the ?v= number whenever a CSS or JS file changes, so browsers fetch the new copy -->
-  <link rel="stylesheet" href="css/styles.css?v=8">
-  <script src="js/menu.js?v=8" defer></script>
-  <script src="js/scroll.js?v=8" defer></script>
-  <script src="js/particles.js?v=8" defer></script>
+  <link rel="stylesheet" href="css/styles.css?v=9">
+  <script src="js/menu.js?v=9" defer></script>
+  <script src="js/scroll.js?v=9" defer></script>
+  <script src="js/particles.js?v=9" defer></script>
+  <script src="js/aggro-demo.js?v=9" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -131,6 +132,109 @@
         </div>
         <p>I designed a bot that reads a question posted in a Microsoft Teams support channel, searches past resolved threads for matching solutions, and returns the top options with links before a senior agent needs to step in.</p>
         <p class="goal"><strong>Goal:</strong> Resolve repeatable issues faster and reduce interruptions for senior staff.</p>
+      </article>
+
+      <article class="card demo-card" id="aggro" aria-labelledby="aggro-h">
+        <div class="card-head">
+          <h3 id="aggro-h">Aggro Meter Offline</h3>
+          <p class="status">Status: Built</p>
+        </div>
+        <p>A mod for the racing simulator Assetto Corsa, written in Lua, that scores you for driving fast and close through highway traffic. Try it below: this is the mod's on-screen display running in the browser, driven by the same scoring rules as the mod.</p>
+
+        <div class="demo-stage">
+          <div class="demo-view">
+            <canvas id="ag-cv" aria-label="Top-down highway at night. A pink car weaves between traffic while the score display updates."></canvas>
+            <div class="ag-win ag-hud">
+              <div class="ag-tb">Aggro Score</div>
+              <div class="ag-in">
+                <div class="ag-cols"><div class="ag-val" id="ag-spd">0</div><div class="ag-val" id="ag-mul">1.0X</div></div>
+                <div class="ag-cols ag-lab"><div>Speed</div><div>Multiplier</div></div>
+                <div class="ag-bar"><i id="ag-fill"></i><b id="ag-pts">0 PTS</b></div>
+                <div class="ag-strk" id="ag-str"></div>
+              </div>
+            </div>
+          </div>
+          <aside class="ag-win ag-side" aria-label="Aggro Meter window">
+            <div class="ag-tb">Aggro Meter</div>
+            <div class="ag-in">
+              <div>AGGRO METER OFFLINE</div>
+              <hr>
+              <div id="ag-score">Score: 0 pts</div>
+              <div id="ag-smul">Multiplier: x1.0</div>
+              <div id="ag-near">Nearby cars: 0</div>
+              <div class="ag-nm" id="ag-nm"></div>
+              <hr>
+              <div>TOP 10 SCORES</div>
+              <ol id="ag-top"><li class="ag-muted">No scores yet.</li></ol>
+            </div>
+          </aside>
+        </div>
+
+        <div class="demo-controls" id="ag-ctl">
+          <button class="button button-primary" type="button" id="ag-auto" aria-pressed="false">Drive it yourself</button>
+          <button class="button button-secondary" type="button" id="ag-pause">Pause</button>
+          <button class="button button-secondary" type="button" id="ag-reset">Reset run</button>
+          <div class="demo-steer"><button class="button button-secondary" type="button" id="ag-l" aria-label="Steer left">&#9664;</button><button class="button button-secondary" type="button" id="ag-r" aria-label="Steer right">&#9654;</button></div>
+        </div>
+        <p class="note" id="ag-hint">The driving and traffic are simulated for this page. The score, multiplier, strikes and leaderboard follow the mod's code and default settings.</p>
+
+        <h4>How it works</h4>
+        <dl class="metrics demo-rules">
+          <div class="metric">
+            <dt>Stay close</dt>
+            <dd><span class="big">6 m</span>Above 80 km/h, every car within 6 metres earns points each second. Closer and faster earns more, and the total is multiplied by your current multiplier.</dd>
+          </div>
+          <div class="metric">
+            <dt>Thread the gap</dt>
+            <dd><span class="big">2.5 m</span>Passing within 2.5 metres gives a near-miss bonus and adds up to +3.8 to the multiplier, which can climb as high as 100x.</dd>
+          </div>
+          <div class="metric">
+            <dt>Don't crash</dt>
+            <dd><span class="big">2 strikes</span>A light scrape costs a strike and halves the multiplier. Two strikes, a wall or a hard hit ends the run and saves the score to the top 10. Ten clean seconds refill your strikes.</dd>
+          </div>
+          <div class="metric">
+            <dt>Multiplier colours</dt>
+            <dd>
+              <span class="demo-tiers" aria-hidden="true"><span style="flex:4;background:#f2f2f2">1x</span><span style="flex:5;background:#ff3333">5x</span><span style="flex:5;background:#ffa600">10x</span><span style="flex:6;background:#ff66b3">15x+</span></span>
+              The points bar changes colour as the multiplier rises: white, then red at 5x, orange at 10x and pink from 15x up.
+            </dd>
+          </div>
+        </dl>
+
+        <h4>Under the hood</h4>
+        <p>About 700 lines of Lua across seven files, built on Custom Shaders Patch's scripting API. Every frame the mod reads where the traffic cars are and measures the distance to each one. It also sorts collisions into minor scrapes and major crashes using collision depth, impact speed and sudden drops in speed. The on-screen windows are drawn with ImGui. They switch between a two-column and a stacked layout as they are resized, and can use a custom font. The settings window has sliders for every threshold, and top scores are saved between sessions.</p>
+        <ul class="tile-list">
+          <li>Lua</li><li>Custom Shaders Patch API</li><li>ImGui</li><li>Game physics data</li>
+        </ul>
+      </article>
+
+      <article class="card site-card" aria-labelledby="millers-h">
+        <div class="card-head">
+          <h3 id="millers-h">The Millers Market</h3>
+          <p class="status">Status: Live</p>
+        </div>
+        <div class="site-grid">
+          <a class="site-shot" href="https://s-miller27.github.io/Millers-Market/" target="_blank" rel="noopener noreferrer" aria-label="The Millers Market website (opens in a new tab)">
+            <img src="assets/millers-market.jpg" alt="The Millers Market home page: logo badge, the headline Every Piece Has a Past, a collage of amber glass, a brass clock and a glass carafe, and four category cards" width="800" height="909" loading="lazy">
+          </a>
+          <div>
+            <p>A website for my family's vintage shop, which sells through eBay. It introduces the shop, previews pieces that are about to be listed, and sends buyers to the eBay store.</p>
+            <h4>What I built</h4>
+            <ul>
+              <li>Four pages (Home, Shop, About and Contact) in one HTML file. A small script switches between them using the address bar, so there's no build step and the site is hosted for free on GitHub Pages.</li>
+              <li>A "Coming Soon to eBay" gallery of 10 photographed items, with buttons that filter by category.</li>
+              <li>Branding matched to the shop's logo: its green and orange, a photo-collage hero, a mosaic background, and a logo preview when the link is shared.</li>
+              <li>Accessibility basics: a skip link, labelled navigation, filter buttons that announce their state, and alt text on every photo.</li>
+            </ul>
+            <ul class="tile-list">
+              <li>HTML</li><li>CSS</li><li>JavaScript</li><li>GitHub Pages</li>
+            </ul>
+          </div>
+        </div>
+        <div class="button-row">
+          <a class="button button-primary" href="https://s-miller27.github.io/Millers-Market/" target="_blank" rel="noopener noreferrer">Visit the site<span class="visually-hidden"> (opens in a new tab)</span></a>
+          <a class="button button-secondary" href="https://github.com/s-miller27/Millers-Market" target="_blank" rel="noopener noreferrer">View the code<span class="visually-hidden"> (opens in a new tab)</span></a>
+        </div>
       </article>
     </section>
 
