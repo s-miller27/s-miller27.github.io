@@ -310,7 +310,7 @@ import * as T from './vendor/three.min.js';
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (entries) {
       onScreen = entries[entries.length - 1].isIntersecting;
-      if (onScreen && !G) { if (!build()) { onScreen = false; msg.textContent = 'This demo needs WebGL, which is turned off in this browser.'; return; } resize(); }
+      if (onScreen && !G) { if (!build()) { onScreen = false; msg.textContent = 'This demo needs 3D graphics (WebGL), which are turned off in this browser.'; msg.hidden = false; card.classList.add('no3d'); return; } resize(); }
       if (onScreen) { kick(); }
     }, { rootMargin: '120px' }).observe(cv);
   }
