@@ -4,7 +4,6 @@
 import * as T from './vendor/three.min.js';
 import { draw, LOOP } from './screen.js';
 
-const INK = 0x12163a;
 const clamp = (x) => Math.min(1, Math.max(0, x));
 
 export function setup(canvas, small) {
@@ -18,7 +17,7 @@ export function setup(canvas, small) {
   Object.assign(sun.shadow.camera, { left: -3, right: 3, top: 3.5, bottom: -3, near: 1, far: 16 }); scene.add(sun);
 
   const lap = new T.Group(); lap.position.x = -0.07; scene.add(lap);
-  const metal = new T.MeshPhysicalMaterial({ color: 0xe3e8f6, metalness: 0.55, roughness: 0.34, clearcoat: 0.35, clearcoatRoughness: 0.4 });
+  const metal = new T.MeshPhysicalMaterial({ color: 0xe6e8ee, metalness: 0.5, roughness: 0.46, clearcoat: 0.12, clearcoatRoughness: 0.6 });
   const dark = new T.MeshPhysicalMaterial({ color: 0x0c0f28, roughness: 0.42, clearcoat: 0.4 });
   const add = (group, geo, mat, x = 0, y = 0, z = 0) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; group.add(m); return m; };
   /* A slab with rounded corners, w by d, h thick, lying flat */
@@ -28,30 +27,51 @@ export function setup(canvas, small) {
     const g = new T.ExtrudeGeometry(s, { depth: h - 2 * e, bevelEnabled: true, bevelSize: e, bevelThickness: e, bevelOffset: -e, bevelSegments: 4, curveSegments: 12 });
     g.translate(0, 0, -h / 2 + e); g.rotateX(-Math.PI / 2); return g;
   };
-  const W = 3.4, D = 2.2;
-  add(lap, slab(W, D, 0.12, 0.13), metal, 0, 0, 0);
-  add(lap, slab(3.02, 1.06, 0.02, 0.05), dark, 0, 0.054, -0.33);
-  add(lap, slab(1.12, 0.66, 0.012, 0.05), new T.MeshPhysicalMaterial({ color: 0xcdd4ea, metalness: 0.4, roughness: 0.28 }), 0, 0.057, 0.66);
-  /* Keys: four are in the page's own colors */
-  const keyMat = new T.MeshPhysicalMaterial({ color: 0x2a3060, roughness: 0.5, clearcoat: 0.25 }), tint = (c) => new T.MeshPhysicalMaterial({ color: c, roughness: 0.45, clearcoat: 0.4 });
-  const spots = [];
-  for (let r = 0; r < 5; r++) for (let c = 0; c < 14; c++) spots.push([-1.365 + c * 0.21, -0.755 + r * 0.183, 0.186, 0.158]);
-  const plain = spots.filter((_, i) => ![0, 13, 55, 69].includes(i));
-  const keyGeo = new T.RoundedBoxGeometry(0.186, 0.04, 0.158, 3, 0.018), keys = new T.InstancedMesh(keyGeo, keyMat, plain.length), o = new T.Object3D();
-  plain.forEach(([x, z], i) => { o.position.set(x, 0.082, z); o.updateMatrix(); keys.setMatrixAt(i, o.matrix); }); keys.castShadow = keys.receiveShadow = true; lap.add(keys);
-  [[0, 0xff5236], [13, 0xffc02e], [55, 0x4f6dff], [69, 0xff8fc4]].forEach(([i, c]) => add(lap, keyGeo, tint(c), spots[i][0], 0.082, spots[i][1]));
-  [[-1.155, 0.606], [0, 1.65], [1.155, 0.606]].forEach(([x, w]) => add(lap, new T.RoundedBoxGeometry(w, 0.04, 0.12, 3, 0.018), keyMat, x, 0.082, 0.137));
-  add(lap, new T.CylinderGeometry(0.045, 0.045, 2.5, 20), dark, 0, 0.05, -D / 2 + 0.02).rotation.z = Math.PI / 2;
+  /* Shaped after a slim silver business laptop: matte pale metal, dark gray keys
+     between two narrow speaker strips, one long hinge, thin screen borders. No maker's marks. */
+  const W = 3.4, D = 2.36;
+  /* Side view of the base: thicker at the back, thinner at the front */
+  const deck = slab(W, D, 0.13, 0.12), pos = deck.attributes.position;
+  for (let i = 0; i < pos.count; i++) if (pos.getY(i) < 0) pos.setY(i, pos.getY(i) * (1 - 0.5 * (pos.getZ(i) / D + 0.5)));
+  deck.computeVertexNormals(); add(lap, deck, metal);
+  const TOP = 0.065;
+  const well = new T.MeshPhysicalMaterial({ color: 0xb4bac8, metalness: 0.5, roughness: 0.45 });
+  add(lap, slab(2.86, 1.12, 0.006, 0.05), well, 0, TOP, -0.4);
+  /* Touchpad, with a hairline edge */
+  add(lap, slab(1.24, 0.74, 0.006, 0.05), well, 0, TOP, 0.66);
+  add(lap, slab(1.222, 0.722, 0.008, 0.045), new T.MeshPhysicalMaterial({ color: 0xd3d8e4, metalness: 0.35, roughness: 0.32, clearcoat: 0.3 }), 0, TOP + 0.0005, 0.66);
+  /* Keys: six rows, as [width] in units, 15 units across */
+  const keyMat = new T.MeshPhysicalMaterial({ color: 0x3b4152, roughness: 0.62, clearcoat: 0.12 });
+  const U = 0.186, X0 = -7.5 * U, R = [0.112, 0.17, 0.17, 0.17, 0.17, 0.17], G = 0.022;
+  const row = [Array(15).fill(1), [...Array(13).fill(1), 2], [1.5, ...Array(12).fill(1), 1.5], [1.75, ...Array(11).fill(1), 2.25], [2.25, ...Array(10).fill(1), 2.75], [1.25, 1, 1.25, 1.25, 5, 1.25, 1, 1, 1, 1]];
+  const byWidth = {}; let kz = -0.4 - (R.reduce((n, r) => n + r, 0)) / 2;
+  row.forEach((r, i) => { let x = X0; r.forEach((w) => { (byWidth[w + '|' + R[i]] ||= []).push([x + w * U / 2, kz + R[i] / 2]); x += w * U; }); kz += R[i]; });
+  const o = new T.Object3D();
+  for (const k in byWidth) {
+    const [w, h] = k.split('|').map(Number), im = new T.InstancedMesh(new T.RoundedBoxGeometry(w * U - G, 0.028, h - 0.034, 2, 0.012), keyMat, byWidth[k].length);
+    byWidth[k].forEach(([x, z], i) => { o.position.set(x, TOP + 0.014, z); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }); im.castShadow = im.receiveShadow = true; lap.add(im);
+  }
+  /* Speaker strips: rows of tiny holes */
+  const holes = [], hole = new T.MeshBasicMaterial({ color: 0x4a5062 });
+  for (const s of [-1, 1]) for (let c = 0; c < 4; c++) for (let r = 0; r < 34; r++) holes.push([s * (1.5 + c * 0.032), -0.94 + r * 0.032 + (c % 2) * 0.016]);
+  const grille = new T.InstancedMesh(new T.CylinderGeometry(0.0085, 0.0085, 0.002, 8), hole, holes.length);
+  holes.forEach(([x, z], i) => { o.position.set(x, TOP + 0.0015, z); o.updateMatrix(); grille.setMatrixAt(i, o.matrix); }); lap.add(grille);
+  /* Ports along the side */
+  for (const [x, z, w] of [[-1, -0.7, 0.24], [-1, -0.36, 0.13], [-1, -0.14, 0.13], [1, -0.7, 0.18], [1, -0.4, 0.18]]) add(lap, new T.BoxGeometry(0.006, 0.034, w), dark, x * (W / 2 + 0.0005), 0.004, z);
+  /* One long hinge */
+  add(lap, new T.CylinderGeometry(0.052, 0.052, 2.86, 24), new T.MeshPhysicalMaterial({ color: 0x9aa1b1, metalness: 0.6, roughness: 0.4 }), 0, 0.055, -D / 2 + 0.03).rotation.z = Math.PI / 2;
 
   /* Lid: built standing up, hinged at the back edge */
-  const lid = new T.Group(); lid.position.set(0, 0.06, -D / 2 + 0.03); lap.add(lid);
-  const LH = 2.24, back = slab(W, LH, 0.07, 0.13); back.rotateX(Math.PI / 2); add(lid, back, metal, 0, LH / 2, -0.02);
-  const glass = slab(W - 0.05, LH - 0.05, 0.012, 0.11); glass.rotateX(Math.PI / 2); add(lid, glass, dark, 0, LH / 2, 0.017);
+  const lid = new T.Group(); lid.position.set(0, 0.07, -D / 2 + 0.035); lap.add(lid);
+  const LH = 2.32, back = slab(W, LH, 0.06, 0.12); back.rotateX(Math.PI / 2); add(lid, back, metal, 0, LH / 2, -0.018);
+  const glass = slab(W - 0.03, LH - 0.03, 0.01, 0.108); glass.rotateX(Math.PI / 2); add(lid, glass, new T.MeshPhysicalMaterial({ color: 0x0b0c12, roughness: 0.55 }), 0, LH / 2, 0.014);
   const view = document.createElement('canvas'); view.width = small ? 1024 : 1440; view.height = view.width * 0.625;
   const g = view.getContext('2d'), tex = new T.CanvasTexture(view); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
   const lit = new T.MeshBasicMaterial({ map: tex, toneMapped: false });
-  const screen = new T.Mesh(new T.PlaneGeometry(3.2, 2.0), lit); screen.position.set(0, LH / 2 + 0.015, 0.0245); lid.add(screen);
-  add(lid, new T.CylinderGeometry(0.014, 0.014, 0.004, 16), tint(0x3a427c), 0, LH - 0.058, 0.025).rotation.x = Math.PI / 2;
+  const screen = new T.Mesh(new T.PlaneGeometry(3.25, 2.03), lit); screen.position.set(0, LH / 2 + 0.03, 0.0205); lid.add(screen);
+  /* Webcam and its privacy shutter */
+  add(lid, new T.CylinderGeometry(0.013, 0.013, 0.004, 16), new T.MeshPhysicalMaterial({ color: 0x2b3350, roughness: 0.15, clearcoat: 1 }), 0, LH - 0.056, 0.02).rotation.x = Math.PI / 2;
+  for (const x of [-0.09, 0.09]) add(lid, new T.BoxGeometry(0.03, 0.007, 0.002), new T.MeshBasicMaterial({ color: 0x3a3f4d }), x, LH - 0.056, 0.0195);
   const lw = small ? 600 : 960, lh = lw * 0.625;
   const paint = (t) => { g.setTransform(view.width / lw, 0, 0, view.width / lw, 0, 0); draw(g, lw, lh, t); tex.needsUpdate = true; };
 
@@ -63,7 +83,7 @@ export function setup(canvas, small) {
   const camera = new T.PerspectiveCamera(19, 1, 0.5, 60);
   /* open: 0 shut, 1 open. wide: how much of the picture's width the laptop fills */
   const look = (w, h, { yaw = small ? -0.2 : -0.27, el = 0.21, open = 1, fill = 0.94, cy = 0.5 } = {}) => {
-    const half = Math.tan(camera.fov * Math.PI / 360), dist = Math.max((small ? 3.95 : 4.2) / fill / (2 * half * w / h), 3.1 / (2 * half));
+    const half = Math.tan(camera.fov * Math.PI / 360), dist = Math.max((small ? 4.08 : 4.3) / fill / (2 * half * w / h), 3.1 / (2 * half));
     camera.aspect = w / h; camera.position.set(0, 0.95 + Math.sin(el) * dist, Math.cos(el) * dist); camera.lookAt(0, 0.95 + (cy - 0.5) * 2, 0); camera.updateProjectionMatrix();
     lap.rotation.y = yaw; lid.rotation.x = -0.24 + (1 - open) * 1.8;
     lit.color.setScalar(clamp((open - 0.55) / 0.45));
