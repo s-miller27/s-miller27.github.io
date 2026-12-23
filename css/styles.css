@@ -305,6 +305,11 @@ main h2 { margin-bottom: 1.5rem; letter-spacing: -0.01em; }
   .brand { margin-right: auto; }
   nav, .js nav { flex-basis: auto; }
 }
+/* Tablets: tighter links so the header stays on one row */
+@media (min-width: 768px) and (max-width: 899px) {
+  .nav-list, .js .nav-list { gap: 0; flex-wrap: nowrap; }
+  .nav-list a { padding: 0 0.5rem; white-space: nowrap; }
+}
 
 /* Hero details */
 .hero { position: relative; }
@@ -335,7 +340,7 @@ main h2 { margin-bottom: 1.5rem; letter-spacing: -0.01em; }
 
 /* About: lead paragraph and at-a-glance numbers */
 .lead { font-size: 1.1875rem; line-height: 1.7; }
-.stats { margin: 2rem 0 0; display: grid; gap: 1rem; grid-template-columns: 1fr 1fr; }
+.stats { margin: 2rem 0 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); }
 .stat:nth-child(3) { grid-column: 1 / -1; }
 @media (min-width: 600px) {
   .stats { grid-template-columns: repeat(3, 1fr); }
@@ -549,7 +554,9 @@ p.status { margin: 0; }
 }
 
 /* Example image beside the summary */
-.project-thumb { margin: 0; max-width: 12rem; }
+/* Fixed widths hold the space before the lazy image loads, so links to later
+   sections land in the right place */
+.project-thumb { margin: 0; width: 100%; max-width: 12rem; }
 .project-thumb a {
   display: block; line-height: 0; border-radius: 10px; overflow: hidden;
   border: 1px solid var(--glass-border); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);

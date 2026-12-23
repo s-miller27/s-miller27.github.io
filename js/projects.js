@@ -33,6 +33,9 @@
     if (!card || !card.classList.contains('project')) { return; }
     var btn = card.querySelector('.project-toggle');
     if (btn) { setOpen(btn, true); }
+    // On page load the cards above fold shut after the browser has picked where
+    // to scroll, so line the card up again once they have finished (0.3s)
+    window.setTimeout(function () { card.scrollIntoView({ block: 'start' }); }, 350);
   }
   openFromHash();
   window.addEventListener('hashchange', openFromHash);
