@@ -1,22 +1,28 @@
 # Stephen Miller resume site
 
-Plain HTML, CSS, and JavaScript. No build step, no dependencies.
+Plain HTML, CSS, and JavaScript. No build step; everything it needs is in this folder.
 
 ## Files
 
 - `index.html` – all content
-- `css/styles.css` – styles (single dark theme; the `prefers-color-scheme` block is commented out)
-- `js/menu.js` – mobile menu behavior
-- `js/scroll.js` – current-section highlight in the nav, reveal on scroll, progress bar, timeline fill (motion parts are skipped under `prefers-reduced-motion`)
-- `js/projects.js` – "Read more" / "Show less" buttons on the AI Projects cards (details stay open if JavaScript is off)
-- `js/particles.js` – decorative dots-and-lines background behind the hero (still image under `prefers-reduced-motion`)
+- `css/site.css` – all styles
+- `js/site.js` – menu, current-section marker, image viewer, before-and-after picture
+- `js/phone.js` – the 3D phone in the opening scene. With `prefers-reduced-motion`, or without WebGL, a still picture and a plain list of the same facts show instead
+- `js/triage-demo.js` – the Teams Triage Bot demo. Word groups and made-up tickets are at the top of the file
+- `js/aggro-demo.js` – the Aggro Meter driving demo. Scoring follows the mod's code
+- `js/vendor/three.min.js` – three.js, trimmed to the parts used here (MIT, license beside it)
+- `fonts/archivo.woff2` – the Archivo typeface (SIL Open Font License, beside it)
 - `assets/Stephen-Miller-Resume.pdf` – the resume download
 - `assets/share-card.png` – preview image shown when the site link is shared
 - `resume-print/resume.html` – print-styled resume used to make the PDF. Open it in a browser, press Ctrl+P, choose **Save as PDF** with headers and footers off, and save over `assets/Stephen-Miller-Resume.pdf`. Keep its text in sync with `index.html`.
 
 ## Preview locally
 
-Open `index.html` in a browser.
+The 3D scenes are JavaScript modules, which browsers block when a file is opened directly. Start a small local server in this folder instead, then visit http://localhost:8000:
+
+```bash
+python -m http.server 8000
+```
 
 ## Publish with GitHub Pages
 

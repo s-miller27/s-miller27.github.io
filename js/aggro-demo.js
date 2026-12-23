@@ -237,20 +237,20 @@ import * as T from './vendor/three.min.js';
     flat(500, 400, 0x1d3fe0, 0, -0.06); flat(ROAD * 2, 400, 0x20244f, 0, 0);
     [-1, 1].forEach(function (s) { flat(0.2, 400, 0xffffff, s * (ROAD - 0.35), 0.012); var w = new T.Mesh(new T.BoxGeometry(0.35, 0.75, 400), mat(0xffc02e)); w.position.set(s * (ROAD + 0.35), 0.36, -140); scene.add(w); });
     /* The sun, half set at the end of the road */
-    var disc = new T.Mesh(new T.CircleGeometry(30, 64), new T.MeshBasicMaterial({ color: 0xffc02e, fog: false })); disc.position.set(0, 13, -330); scene.add(disc);
+    var disc = new T.Mesh(new T.CircleGeometry(30, 64), new T.MeshBasicMaterial({ color: 0xffc02e, fog: false })); disc.position.set(0, 13, -330); scene.add(disc); G.disc = disc;
     var o3 = new T.Object3D();
     function rolling(geo, material, n, gap, place) {
       var im = new T.InstancedMesh(geo, material, n); im.frustumCulled = false; scene.add(im);
       G.roll.push(function () {
         var base = Math.floor((P.z - 20) / gap);
-        for (var i = 0; i < n; i++) { var k = base + i; place(o3, k, -(k * gap - P.z), i); o3.updateMatrix(); im.setMatrixAt(i, o3.matrix); }
+        for (var i = 0; i < n; i++) { var k = base + i; o3.scale.set(1, 1, 1); place(o3, k, -(k * gap - P.z), i); o3.updateMatrix(); im.setMatrixAt(i, o3.matrix); }
         im.instanceMatrix.needsUpdate = true;
       });
     }
     function h(k) { var x = Math.sin(k * 127.1) * 43758.5453; return x - Math.floor(x); }
     [-3.5, 0, 3.5].forEach(function (l) { rolling(new T.BoxGeometry(0.15, 0.02, 3), G.m.white, 22, 12, function (o, k, z) { o.position.set(l, 0.012, z); }); });
-    rolling(new T.BoxGeometry(0.16, 7, 0.16), mat(0x12163a), 12, 40, function (o, k, z) { o.position.set((k & 1 ? 1 : -1) * (ROAD + 1.4), 3.5, z); });
-    rolling(new T.BoxGeometry(2.6, 0.14, 0.3), mat(0x12163a), 12, 40, function (o, k, z) { var s = k & 1 ? 1 : -1; o.position.set(s * (ROAD + 0.2), 7, z); });
+    rolling(new T.BoxGeometry(0.16, 7, 0.16), mat(0x12163a), 12, 40, function (o, k, z) { o.position.set((k & 1 ? 1 : -1) * (ROAD + 4.4), 3.5, z); });
+    rolling(new T.BoxGeometry(2.6, 0.14, 0.3), mat(0x12163a), 12, 40, function (o, k, z) { var s = k & 1 ? 1 : -1; o.position.set(s * (ROAD + 3.2), 7, z); });
     [[-1, 0xff4a2c, 3], [1, 0xffffff, 7], [-1, 0x5b77ff, 11], [1, 0x2f51f2, 17]].forEach(function (b) {
       rolling(new T.BoxGeometry(1, 1, 1), mat(b[1]), 12, 23, function (o, k, z) {
         var a = h(k * 1.7 + b[2]), c = h(k * 3.1 + b[2] * 2), t = 4 + a * a * 24; o.scale.set(7 + c * 6, t, 7 + a * 8); o.position.set(b[0] * (19 + c * 22 + b[2]), t / 2, z);
@@ -265,7 +265,7 @@ import * as T from './vendor/three.min.js';
     W = cv.clientWidth; H = cv.clientHeight;
     if (!G || !W || !H) { return; }
     G.r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1, Math.sqrt(2200000 / (W * H)))); G.r.setSize(W, H, false);
-    G.cam.aspect = W / H; G.cam.fov = W < H ? 62 : W / H > 2 ? 40 : 48; G.cam.updateProjectionMatrix(); draw();
+    G.cam.aspect = W / H; G.cam.fov = W < H ? 62 : W / H > 2 ? 40 : 48; G.cam.updateProjectionMatrix(); G.disc.position.y = W < H ? 13 : -6; draw();
   }
   if ('ResizeObserver' in window) { new ResizeObserver(resize).observe(cv); } else { window.addEventListener('resize', resize); }
   var carPaint = [0xffffff, 0xffc02e, 0x4f6dff, 0xff4a2c, 0xdfe6ff], v3 = new T.Vector3(), camX = 1.75, leanX = 1.75;
@@ -273,7 +273,7 @@ import * as T from './vendor/three.min.js';
     if (!G || !W || !H) { return; }
     camX += (P.lat * 0.62 - camX) * 0.1; leanX += (P.lat - leanX) * 0.12;
     var shake = S.crashAge < 0.5 ? Math.sin(S.crashAge * 90) * 0.25 * (1 - S.crashAge * 2) : 0;
-    G.cam.position.set(camX + shake, W < H ? 7.4 : 5.4, W < H ? 13 : 11); G.cam.lookAt(camX * 0.8, 0.6, -13);
+    G.cam.position.set(camX + shake, W < H ? 7.4 : 5.4, W < H ? 13 : 11); G.cam.lookAt(camX * 0.8, 0.6, W >= H ? -5.5 : auto ? -13 : -7.5);
     G.me.position.set(P.lat, 0, 0); G.me.rotation.y = -(P.lat - leanX) * 0.12; G.me.rotation.z = (P.lat - leanX) * 0.05;
     G.rings.forEach(function (q) { q.position.x = P.lat; });
     cars.forEach(function (c) { if (!c.mesh) { c.mesh = G.pool.pop() || makeCar(carPaint[G.n = ((G.n || 0) + 1) % 5]); c.mesh.visible = true; } c.mesh.position.set(c.lat, 0, -(c.z - P.z)); });

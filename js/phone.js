@@ -119,9 +119,9 @@ export function buildPhone() {
   }
   let cordY = null;
   const drawCord = () => {
-    const y = handset.position.y - base.position.y + hs.position.y;
+    const y = handset.position.y - base.position.y + hs.position.y, out = handset.position.x;
     if (cordY !== null && Math.abs(y - cordY) < 0.004) return; cordY = y;
-    const line = new T.CubicBezierCurve3(new T.Vector3(-2.0, handset.position.y + 1.5, -0.89), new T.Vector3(-2.75, handset.position.y + 1.1, -0.6), new T.Vector3(-2.7, base.position.y - 0.25, 0.9), new T.Vector3(-1.66, base.position.y + 0.02, 0.5));
+    const line = new T.CubicBezierCurve3(new T.Vector3(-2.0 + out, handset.position.y + 1.5, -0.89), new T.Vector3(-2.75 + out, handset.position.y + 1.1, -0.6), new T.Vector3(-2.7, base.position.y - 0.25, 0.9), new T.Vector3(-1.66, base.position.y + 0.02, 0.5));
     cord.geometry.dispose(); cord.geometry = new T.TubeGeometry(new Coil(line, 24, 0.115), 420, 0.036, 6);
   };
   const parts = [handset, keypad, shell, bells, board, base];
@@ -135,11 +135,20 @@ const LIFT = [[0.07, 0.15], [0.22, 0.3], [0.37, 0.45], [0.52, 0.6], [0.67, 0.75]
 export const BEAT = [[0.1, 0.22], [0.25, 0.37], [0.4, 0.52], [0.55, 0.67], [0.7, 0.81]];
 const CENTER = [1.6, 1.0, 0.75, 0.2, 0.05];
 
-export function pose(m, p) {
+/* Parts already explained move well clear, so they never cover the words or the
+   part being shown. They come back for the full view. */
+const CLEAR = [[0.355, 0.42], [0.505, 0.575], [0.505, 0.575]];
+export function pose(m, p, far = 0) {
   const back = 1 - ease(range(p, 0.92, 0.99));
   const g = GAP.map((d, i) => d * ease(range(p, LIFT[i][0], LIFT[i][1])) * back);
   let y = 0;
-  for (let i = 5; i >= 0; i--) { if (i < 5) y += g[i]; m.parts[i].position.y = m.parts[i].userData.y + y; }
+  const home = 1 - ease(range(p, 0.79, 0.86));
+  for (let i = 5; i >= 0; i--) {
+    if (i < 5) y += g[i];
+    const away = i < 3 ? ease(range(p, ...CLEAR[far > 5 ? i : 2])) * home * far : 0;
+    m.parts[i].position.y = m.parts[i].userData.y + y + away;
+    if (!i) m.parts[0].position.x = far > 5 ? -away * 0.95 : 0; /* on tall screens the cord leans off to the left, away from the words */
+  }
   m.drawCord();
 }
 
@@ -193,8 +202,8 @@ function start() {
   }
   function views() {
     const wide = W >= 820 && W > H * 0.95;
-    const hero = wide ? { ppu: Math.min(W * 0.115, H * 0.165), cx: 0.7, cy: 0.56 } : { ppu: Math.min(W * 0.178, H * 0.094), cx: 0.53, cy: H < 640 ? 0.8 : 0.775 };
-    const beat = wide ? { ppu: hero.ppu * 1.18, cx: 0.7, cy: 0.54 } : { ppu: hero.ppu * 1.08, cx: 0.54, cy: 0.71 };
+    const hero = wide ? { ppu: Math.min(W * 0.115, H * 0.165), cx: H < 520 ? 0.77 : 0.7, cy: 0.56 } : { ppu: Math.min(W * 0.178, H * 0.094), cx: 0.53, cy: H < 640 ? 0.8 : 0.775 };
+    const beat = wide ? { ppu: hero.ppu * 1.1, cx: 0.73, cy: 0.54 } : { ppu: hero.ppu * 1.08, cx: 0.54, cy: 0.71 };
     const all = wide ? { ppu: H * 0.094, cx: 0.5, cy: 0.54 } : { ppu: Math.min(W * 0.115, H * 0.083), cx: 0.4, cy: 0.55 };
     return { hero, beat, all };
   }
@@ -208,12 +217,13 @@ function start() {
     const key = p.toFixed(5) + W + 'x' + H;
     if (key !== last || drop > 0 || ringing || w.dirty) {
       last = key; w.dirty = ringing || drop > 0;
-      pose(w.m, p);
+      const wide = W >= 820 && W > H * 0.95;
+      pose(w.m, p, wide ? 3.4 : 8);
       const V = views();
       /* Move from view to view */
       let a = { ...V.hero, look: 0.75, yaw: -0.5, el: 0.52 };
       const go = (b, t) => { if (t <= 0) return; for (const k in b) a[k] = mix(a[k], b[k], t); };
-      BEAT.forEach(([s], i) => go({ ...V.beat, look: w.m.parts[i].position.y + CENTER[i], yaw: [-0.28, 0.12, -0.55, 0.42, -0.2][i], el: [0.42, 0.72, 0.5, 0.66, 0.5][i] }, ease(range(p, s - 0.045, s + 0.03))));
+      BEAT.forEach(([s], i) => go({ ...V.beat, cx: !wide && i > 1 ? (i === 2 ? 0.39 : 0.45) : V.beat.cx, look: w.m.parts[i].position.y + CENTER[i], yaw: [-0.28, 0.12, -0.55, 0.42, -0.2][i], el: [0.42, 0.72, 0.5, 0.66, 0.5][i] }, ease(range(p, s - 0.045, s + 0.03))));
       const top = w.m.parts[0].position.y + 1.7;
       go({ ...V.all, look: top / 2, yaw: 0.62, el: 0.34 }, ease(range(p, 0.8, 0.86)));
       go({ ...V.hero, look: 0.75, cx: 0.5, cy: 0.56, yaw: Math.PI * 2 - 0.5, el: 0.52 }, ease(range(p, 0.92, 1)));

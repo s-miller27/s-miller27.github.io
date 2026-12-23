@@ -44,7 +44,7 @@
     ['Network timeout issues on office Wi-Fi', 'A switch firmware update stopped the intermittent drops.', 'Jan 15', 26, 33],
     ['VPN split-tunnel configuration error', 'Corrected the split-tunnel policy. Worked at next login.', 'Feb 28', 10, 36],
     ['Internet cuts out when working from home', 'Switched to the 5 GHz band and renewed the connection.', 'Apr 02', 25, 14],
-    ['Locked out after too many password attempts', 'Unlocked the account and cleared the old saved password.', 'Mar 30', 45, 13],
+    ['Locked out of sign-in after too many password attempts', 'Unlocked the account and cleared the old saved password.', 'Mar 30', 45, 13],
     ['Password expired while offsite', 'Reset it through self-service, then reconnected the VPN.', 'Feb 10', 36, 22],
     ['Authenticator app shows no code at sign-in', 'Re-registered the phone and synced its clock.', 'May 06', 57, 21],
     ['Login loops back to the sign-in page', 'Cleared browser cookies and signed in again.', 'Jan 22', 49, 29],
@@ -133,8 +133,10 @@
   chips.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { input.value = b.textContent; ask(b.textContent); } });
   root.hidden = false;
   var first = chips.children[0].textContent;
-  function begin() { if (!input.value) { input.value = first; ask(first); } }
+  input.value = first;
+  ask(first); /* fill in the results now, so the page keeps its height while people scroll */
+  function begin() { if (input.value === first) { ask(first); } }
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { io.disconnect(); begin(); } }, { threshold: 0.25 }); io.observe(map);
-  } else { begin(); }
+  }
 })();

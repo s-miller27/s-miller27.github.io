@@ -23,12 +23,16 @@
   var spots = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
   function spy() {
     tick = false; var id = '', end = window.innerHeight + window.pageYOffset >= root.scrollHeight - 4;
-    spots.forEach(function (s) { if (s.getBoundingClientRect().top <= window.innerHeight * 0.4) { id = s.id; } });
+    spots.forEach(function (s) { if (s.getBoundingClientRect().top <= window.innerHeight * 0.25) { id = s.id; } });
     if (end) { id = 'contact'; }
     if (id === current) { return; } current = id;
     links.forEach(function (a) { if (a.getAttribute('href') === '#' + id) { a.setAttribute('aria-current', 'true'); } else { a.removeAttribute('aria-current'); } });
   }
   window.addEventListener('scroll', function () { if (!tick) { tick = true; window.requestAnimationFrame(spy); } }, { passive: true }); spy();
+
+  /* Before-and-after picture of this site */
+  var swap = document.querySelector('.swap input');
+  if (swap) { swap.addEventListener('input', function () { swap.parentNode.style.setProperty('--s', swap.value + '%'); }); }
 
   /* Links marked data-view open their image over the page */
   if (window.HTMLDialogElement) {
