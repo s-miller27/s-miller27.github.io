@@ -7,7 +7,8 @@ Plain HTML, CSS, and JavaScript. No build step; everything it needs is in this f
 - `index.html` – all content
 - `css/site.css` – all styles
 - `js/site.js` – menu, current-section marker, image viewer, before-and-after picture
-- `js/phone.js` – the 3D phone in the opening scene. With `prefers-reduced-motion`, or without WebGL, a still picture and a plain list of the same facts show instead
+- `js/laptop.js` – the 3D laptop in the opening scene. With `prefers-reduced-motion`, or without WebGL, a still picture shows instead
+- `js/screen.js` – what plays on the laptop screen: the notification, chat and ticket loop. Edit its text here
 - `js/triage-demo.js` – the Teams Triage Bot demo. Word groups and made-up tickets are at the top of the file
 - `js/aggro-demo.js` – the Aggro Meter driving demo. Scoring follows the mod's code
 - `js/vendor/three.min.js` – three.js, trimmed to the parts used here (MIT, license beside it)
