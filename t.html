@@ -1,0 +1,3 @@
+<body><canvas id=c></canvas><script type=module>import {setup,pose,aim} from './js/phone.js';
+document.fonts.add(await new FontFace('Archivo','url(fonts/archivo.woff2)',{weight:'100 900'}).load());
+window.snap=(p,v)=>{const c=document.createElement('canvas');const w=setup(c);w.renderer.setPixelRatio(1);w.renderer.setSize(1200,960);pose(w.m,p);if(v.hs)w.m.hs.rotation.z=v.hs;aim(w,1200,960,v);w.renderer.render(w.scene,w.camera);return c.toDataURL('image/png')};document.title='ok'</script>
